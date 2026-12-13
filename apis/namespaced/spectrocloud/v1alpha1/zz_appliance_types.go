@@ -20,8 +20,8 @@ type ApplianceInitParameters struct {
 	// Architecture type of the machine pool. Allowed values are `amd64` and `arm64`. Default is `amd64`.
 	ArchType *string `json:"archType,omitempty" tf:"arch_type,omitempty"`
 
-	// (String) The pairing key used for appliance pairing.
-	// The pairing key used for appliance pairing.
+	// (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
+	// The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
 	PairingKey *string `json:"pairingKey,omitempty" tf:"pairing_key,omitempty"`
 
 	// management/remote-shell/.
@@ -55,8 +55,8 @@ type ApplianceObservation struct {
 	// (String) The ID of this resource.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (String) The pairing key used for appliance pairing.
-	// The pairing key used for appliance pairing.
+	// (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
+	// The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
 	PairingKey *string `json:"pairingKey,omitempty" tf:"pairing_key,omitempty"`
 
 	// management/remote-shell/.
@@ -88,8 +88,8 @@ type ApplianceParameters struct {
 	// +kubebuilder:validation:Optional
 	ArchType *string `json:"archType,omitempty" tf:"arch_type,omitempty"`
 
-	// (String) The pairing key used for appliance pairing.
-	// The pairing key used for appliance pairing.
+	// (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
+	// The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
 	// +kubebuilder:validation:Optional
 	PairingKey *string `json:"pairingKey,omitempty" tf:"pairing_key,omitempty"`
 

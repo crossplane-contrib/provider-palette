@@ -122,7 +122,7 @@ resources:
             create: (String)
             delete: (String)
             id: (String) The ID of this resource.
-            pairing_key: (String) The pairing key used for appliance pairing.
+            pairing_key: (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
             remote_shell: (String) Activate remote shell access to troubleshoot edge hosts by initiating an SSH connection from Palette using the configured credentials. See https://docs.spectrocloud.com/clusters/edge/cluster-management/remote-shell/.
             tags: (Map of String) A set of key-value pairs that can be used to organize and categorize the appliance.
             temporary_shell_credentials: (String) Enable the creation of a temporary user on the edge host with sudo privileges for SSH access from Palette. These credentials will be embedded in the SSH connection string for auto login, and the temporary user is deleted upon deactivation.
@@ -423,7 +423,7 @@ resources:
             create: (String)
             credential_type: (String) AWS credential type. Allowed values are secret or sts. Default is secret.
             delete: (String)
-            external_id: (String, Sensitive) External ID for STS role assumption. Used with credential_type sts.
+            external_id: (String, Sensitive) External ID for STS role assumption. Used with credential_type sts. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
             group: (String) CloudWatch log group name.
             hec_url: (String) Splunk HTTP Event Collector (HEC) URL.
             id: (String) The ID of this resource.
@@ -505,7 +505,7 @@ resources:
             create: (String)
             credential_type: (String) The type of credentials used to access the S3 storage. Supported values are 'secret' for static credentials and 'sts' for temporary, token-based credentials.
             delete: (String)
-            external_id: (String) An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+            external_id: (String) An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
             gcp_json_credentials: (String, Sensitive) The GCP credentials in JSON format. These credentials are required to authenticate and manage.
             gcp_storage_config: '(Block List, Max: 1) GCP storage settings for configuring the backup storage location. (see below for nested schema)'
             id: (String) The ID of this resource.
@@ -622,11 +622,13 @@ resources:
               manifest: |-
                 {
                   "arn": "arn:aws:iam::123456789012:role/SpectroCloudRole",
-                  "external_id": "externalId123",
+                  "external_id": "${var.aws_external_id}",
                   "name": "aws-account-sts",
                   "partition": "aws",
                   "type": "sts"
                 }
+              references:
+                external_id: var.aws_external_id
             - name: aws_pod_identity
               manifest: |-
                 {
@@ -642,7 +644,7 @@ resources:
             aws_secret_key: (String, Sensitive) The AWS secret key used in conjunction with the access key for authentication.
             aws_secured_access_key: '(String, Sensitive) The AWS access key used to authenticate. This is a secure alternative to aws_access_key with sensitive attribute enabled. Note: This field is mutually exclusive with aws_access_key.'
             context: (String) The context of the AWS configuration. Allowed values are project or tenant. Default value is project. If  the project context is specified, the project name will sourced from the provider configuration parameter project_name.
-            external_id: (String, Sensitive) An optional external ID that can be used for cross-account access in AWS. Used for STS credential type.
+            external_id: (String, Sensitive) The external ID for STS role assumption. Required when type is sts. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
             id: (String) The ID of this resource.
             name: (String) Name of the AWS cloud account.
             partition: |-
@@ -673,9 +675,22 @@ resources:
                 azure_client_id: var.azure_client_id
                 azure_client_secret: var.azure_client_secret
                 azure_tenant_id: var.azure_tenant_id
+            - name: azure_msi
+              manifest: |-
+                {
+                  "azure_client_id": "${var.azure_msi_client_id}",
+                  "azure_tenant_id": "${var.azure_tenant_id}",
+                  "identity_type": "UserAssignedMSI",
+                  "name": "azure-msi",
+                  "private_cloud_gateway_id": "${var.private_cloud_gateway_id}"
+                }
+              references:
+                azure_client_id: var.azure_msi_client_id
+                azure_tenant_id: var.azure_tenant_id
+                private_cloud_gateway_id: var.private_cloud_gateway_id
         argumentDocs:
             azure_client_id: (String) Unique client Id from Azure console. When identity_type is ServicePrincipal (the default), this is the service principal's application (client) ID. When identity_type is UserAssignedMSI, this must be the client ID of the user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs.
-            azure_client_secret: (String, Sensitive) Azure secret for authentication. Required when identity_type is ServicePrincipal (the default); not used when identity_type is UserAssignedMSI.
+            azure_client_secret: for a UserAssignedMSI account. Palette rejects a managed identity account that has a client secret.
             azure_tenant_id: (String) Unique tenant Id from Azure console.
             cloud: |-
                 (String) The Azure partition in which the cloud account is located.
@@ -684,7 +699,7 @@ resources:
             context: (String) The context of the Azure configuration. Defaults to project. If  the project context is specified, the project name will sourced from the provider configuration parameter project_name.
             disable_properties_request: (Boolean) Disable properties request. This is a boolean value that indicates whether to disable properties request or not. If not specified, the default value is false.
             id: (String) The ID of this resource.
-            identity_type: (String) The type of identity Palette uses to authenticate to Azure. ServicePrincipal (default) authenticates with azure_client_id/azure_client_secret. UserAssignedMSI authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+            identity_type: (String) The type of identity Palette uses to authenticate to Azure. ServicePrincipal (default) authenticates with azure_client_id/azure_client_secret. UserAssignedMSI authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set azure_client_secret in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
             management_identity_resource_id: (String) The Azure resource ID of the user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs. Resolved by Palette during validation when identity_type is UserAssignedMSI.
             name: (String) The name of the Azure cloud account.
             private_cloud_gateway_id: (String) ID of the private cloud gateway. This is the ID of the private cloud gateway that is used to connect to the private cluster endpoint.
@@ -875,7 +890,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -1535,7 +1550,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -1742,7 +1757,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_type: (String) The cluster type. Valid values are PureManage and PureAttach. This field can only be set during cluster creation and cannot be modified after the cluster is created. If not specified, the cluster will use the default type determined by the system.
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
@@ -1920,7 +1935,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -2491,7 +2506,7 @@ resources:
             cloud_config_id: (String, Deprecated) Identifier of the generated cloud configuration associated with this custom cloud cluster.
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_type: (String) The cluster type. Valid values are PureManage and PureAttach. This field can only be set during cluster creation and cannot be modified after the cluster is created. If not specified, the cluster will use the default type determined by the system.
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
@@ -2634,7 +2649,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -2707,6 +2722,7 @@ resources:
             role: (Map of String) The role of the RBAC binding. Required if 'type' is set to 'RoleBinding'. Must include 'name' and 'kind' fields.
             scan_policy: '(Block List, Max: 1) The scan policy for the cluster. (see below for nested schema)'
             schedule: (String) The schedule for the backup. The schedule is specified in cron format. For example, to run the backup every day at 1:00 AM, the schedule should be set to 0 1 * * *.
+            secondary_ips: (Set of String) Additional IPv4 addresses on the VLAN sub-interface, in CIDR form (for example 10.3.12.165/27). Requires vlan_id.
             skip_completion: (Boolean) If true, the cluster will be created asynchronously. Default value is false.
             skip_k8s_upgrade: (String) Skip Kubernetes version upgrade for this worker pool. Use 'enabled' to skip OS/K8s update on profile upgrade (N-3 skew allowed); 'disabled' to upgrade with profile (default). Applicable only for worker pools.
             ssh_keys: (Set of String) List of public SSH (Secure Shell) to establish, administer, and communicate with remote clusters.
@@ -2728,6 +2744,7 @@ resources:
             values: (String) The values of the pack. The values are the configuration values of the pack. The values are specified in YAML format.
             variables: '(Map of String) A map of cluster profile variables, specified as key-value pairs. For example: priority = "5".'
             vip: (String) The vip can be specified as either an IP address or a fully qualified domain name (FQDN). If overlay_cidr_range is set, the vip should be within the specified overlay_cidr_range. By default, the vip is set to the first IP address within the given overlay_cidr_range. When not specified, Palette assigns the VIP and the assigned value is populated on read.
+            vlan_id: '(Number) VLAN ID (1 to 4094) for the edge host network interface. The host creates the VLAN sub-interface <nic_name>.<vlan_id> when it joins the cluster. When set, nic_name (the physical parent NIC), static_ip (the IPv4 address on the VLAN) and subnet_mask are required. The VLAN applies only when the host joins the cluster: changing it for a host already in the cluster has no effect on that host.'
         importStatements: []
     spectrocloud_cluster_edge_vsphere:
         subCategory: ""
@@ -2754,7 +2771,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -2916,6 +2933,8 @@ resources:
                 cluster_profile.id: data.spectrocloud_cluster_profile.profile.id
                 name: var.cluster_name
         argumentDocs:
+            accessConfig.authenticationMode: is api (access entries only) or api_and_config_map (access entries and the aws-auth ConfigMap). If it is not set, the cluster uses only the aws-auth ConfigMap, and the aws-auth mappings in the EKS pack keep working.
+            accessEntries: maps an IAM principal (principalARN) to an optional Kubernetes username and kubernetesGroups.
             action: '(String) The action to perform on the node. Valid values are: cordon, uncordon.'
             additional_annotations: (Map of String) Additional annotations to be applied to the machine pool. Annotations must be in the form of key:value.
             additional_labels: (Map of String) Additional labels to be applied to the machine pool. Labels must be in the form of key:value.
@@ -2923,7 +2942,7 @@ resources:
             additional_tags: (Map of String) Map of additional tag key-value pairs applied to Fargate resources.
             admin_kube_config: (String, Sensitive) Admin kubeconfig (cluster-admin credential). Full cluster control; treat as a highly sensitive secret.
             ami_id: (String) The ID of the custom Amazon Machine Image (AMI). If you do not set an ami_id, Palette will repave the cluster when it automatically updates the EKS AMI.
-            ami_type: (String) Specifies the type of Amazon Machine Image (AMI) to use for the machine pool. Valid values are [AL2_x86_64, AL2_x86_64_GPU, AL2023_x86_64_STANDARD, AL2023_x86_64_NEURON and AL2023_x86_64_NVIDIA]. Defaults to AL2023_x86_64_STANDARD. AL2_x86_64and AL2_x86_64_GPU are deprecated and will be removed in the future.
+            ami_type: '(String) Specifies the type of Amazon Machine Image (AMI) to use for the machine pool. Valid values include [AL2_x86_64, AL2_x86_64_GPU, AL2023_x86_64_STANDARD, AL2023_x86_64_NEURON, AL2023_x86_64_NVIDIA and AL2023_ARM_64_STANDARD]. Defaults to AL2023_x86_64_STANDARD. The AMI architecture must match instance_type: use an ARM AMI type such as AL2023_ARM_64_STANDARD with ARM (Graviton) instance types such as m7g.large. AL2_x86_64and AL2_x86_64_GPU are deprecated and will be removed in the future.'
             apply_setting: (String) The setting to apply the cluster profile. DownloadAndInstall will download and install packs in one action. DownloadAndInstallLater will only download artifact and postpone install for later. Default value is DownloadAndInstall.
             az_subnets: (Map of String) Map of availability zone name to subnet ID string. Mutually exclusive with azs; use for static provisioning.
             azs: (List of String) List of availability zone names. Mutually exclusive with az_subnets; use for dynamic provisioning.
@@ -2936,7 +2955,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -3017,6 +3036,7 @@ resources:
             selector: '(Block List, Min: 1) (see below for nested schema)'
             skip_completion: (Boolean) If true, the cluster will be created asynchronously. Default value is false.
             ssh_key_name: (String) Public SSH key to be used for the cluster nodes.
+            standard: can have one or more accessPolicies. Each policy is scoped to the whole cluster (cluster) or to specific namespaces (namespace). Namespaces support wildcards, such as dev-*.
             subjects: (Block List) (see below for nested schema)
             subnets: (List of String) List of subnet ID strings used by this Fargate profile.
             tag: (String) The tag of the pack. The tag is the version of the pack. This attribute is required if the pack type is spectro or helm. If uid is not provided, this field is required along with name and registry_uid (or registry_name) to resolve the pack UID internally.
@@ -3107,7 +3127,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -3250,7 +3270,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -3503,7 +3523,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_type: (String) The cluster type. Valid values are PureManage and PureAttach. This field can only be set during cluster creation and cannot be modified after the cluster is created. If not specified, the cluster will use the default type determined by the system.
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
@@ -4000,7 +4020,7 @@ resources:
             cluster_meta_attribute: '(String) cluster_meta_attribute can be used to set additional cluster metadata information, eg {''nic_name'': ''test'', ''env'': ''stage''}'
             cluster_profile: (Block Set) (see below for nested schema)
             cluster_rbac_binding: (Block List) The RBAC binding for the cluster. (see below for nested schema)
-            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
+            cluster_template: '(Block List, Max: 1) The cluster template of the cluster. If the cluster was created with cluster_profile and this is populated in a later apply (with cluster_profile removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template''s batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves cluster_profile unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)'
             cluster_timezone: (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
             cluster_uids: (Set of String) The list of cluster UIDs to include in the backup. If include_all_clusters is set to true, then all clusters will be included.
             configuration_scan_schedule: (String) The schedule for configuration scan.
@@ -4404,6 +4424,13 @@ resources:
                   "pause_agent_upgrades": "lock",
                   "session_timeout": 230
                 }
+            - name: platform_settings
+              manifest: |-
+                {
+                  "context": "tenant",
+                  "pause_agent_upgrades": "lock",
+                  "pause_agent_upgrades_reapply_trigger": "2026-12-01T10:30:00Z"
+                }
         argumentDocs:
             automatic_cluster_role_binding: (Boolean) Enables automatic cluster role binding for clusters deployed under a tenant or project. Setting it to false disables automatic cluster role binding.
             cluster_auto_remediation: (Boolean) Enables automatic remediation for unhealthy nodes in Palette-provisioned clusters by replacing them with new nodes. Disabling this feature prevents auto-remediation. Not applicable to EKS, AKS, or TKE clusters.
@@ -4418,7 +4445,8 @@ resources:
             non_fips_cluster_import: (Boolean) Allows users in this tenant to import clusters that may not be FIPS-compliant. The non_fips_cluster_import setting is supported only in Palette Vertex environments. Allowed only for tenant context.
             non_fips_features: (Boolean) Allows users in this tenant to access non-FIPS-compliant features such as backup, restore, and scans. The non_fips_features setting is supported only in Palette Vertex environments. Allowed only for tenant context.
             pause_agent_upgrades: (String) Controls automatic upgrades for Palette components and agents in clusters deployed under a tenant or project. Setting it to lock disables automatic upgrades, while unlock (default) allows automatic upgrades.
-            session_timeout: (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+            pause_agent_upgrades_reapply_trigger: '(String) Timestamp that re-applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., ''2026-12-01T10:30:00Z''). Allowed only for tenant context.'
+            session_timeout: (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
             timeouts: (Block, Optional) (see below for nested schema)
             title: (String) Specify the title of the login banner.
             update: (String)
@@ -4510,6 +4538,7 @@ resources:
             prefix: (Number) The prefix of the IP pool provided network range or subnet. For example 24 for a /24 subnet or a range that falls inside a 24 subnet.
             private_cloud_gateway_id: (String) The ID of the Private Cloud Gateway.
             restrict_to_single_cluster: (Boolean) Restrict the IP pool to a single cluster. If set to true, the IP pool is restricted to a single cluster. We recommend setting this to true for production environments and creating separate IP pools for each cluster.
+            subnet: pool can be at most a /16, and a range pool can span at most 65,536 addresses from ip_start_range to ip_end_range.
             subnet_cidr: (String) The subnet CIDR of the IP pool. Required if network_type is subnet.
             timeouts: (Block, Optional) (see below for nested schema)
             update: (String)
@@ -4703,7 +4732,7 @@ resources:
                     {
                       "arn": "arn:aws:iam::123456:role/stage-demo-ecr",
                       "credential_type": "sts",
-                      "external_id": "sofiwhgowbrgiornM="
+                      "external_id": "${var.aws_external_id}"
                     }
                   ],
                   "endpoint": "123456.dkr.ecr.us-west-1.amazonaws.com",
@@ -4711,6 +4740,8 @@ resources:
                   "name": "test-nik2",
                   "type": "ecr"
                 }
+              references:
+                credentials.external_id: var.aws_external_id
         argumentDocs:
             access_key: (String, Sensitive) The access key for accessing the registry (credential). Required if 'credential_type' is set to 'secret'.
             arn: (String) The Amazon Resource Name (ARN) used for AWS-based authentication. Required if 'credential_type' is 'sts'.
@@ -4722,7 +4753,7 @@ resources:
             delete: (String)
             endpoint: (String) The URL endpoint of the OCI registry. This is where the container images are hosted and accessed.
             endpoint_suffix: (String) Specifies a suffix to append to the endpoint. This field is optional, but some registries (e.g., JFrog) may require it. The final registry URL is constructed by appending this suffix to the endpoint.
-            external_id: (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+            external_id: (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
             id: (String) The ID of this resource.
             insecure_skip_verify: '(Boolean) Disables TLS certificate verification when set to true. ⚠️ WARNING: Setting this to true disables SSL certificate verification and makes connections vulnerable to man-in-the-middle attacks. Only use this when connecting to registries with self-signed certificates in trusted networks.'
             is_private: (Boolean) Specifies whether the registry is private or public. Private registries require authentication to access.
@@ -5129,7 +5160,7 @@ resources:
             project_role: (Block Set) List of project roles to be associated with the user. (see below for nested schema)
             resource_role: (Block Set) (see below for nested schema)
             role_ids: (Set of String) List of project role ids to be associated with the user.
-            team_ids: (List of String) The team id's assigned to the user.
+            team_ids: (List of String) The team id's assigned to the user. Teams the user joins through spectrocloud_team are not tracked here, so membership can be managed on either resource without forcing a replacement.
             tenant_role: (Set of String) List of tenant role ids to be associated with the user.
             timeouts: (Block, Optional) (see below for nested schema)
             update: (String)

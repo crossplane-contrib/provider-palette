@@ -16494,6 +16494,17 @@ func (in *EdgeHostInitParameters) DeepCopyInto(out *EdgeHostInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.SecondaryIps != nil {
+		in, out := &in.SecondaryIps, &out.SecondaryIps
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.StaticIP != nil {
 		in, out := &in.StaticIP, &out.StaticIP
 		*out = new(string)
@@ -16514,6 +16525,11 @@ func (in *EdgeHostInitParameters) DeepCopyInto(out *EdgeHostInitParameters) {
 	if in.TwoNodeRole != nil {
 		in, out := &in.TwoNodeRole, &out.TwoNodeRole
 		*out = new(string)
+		**out = **in
+	}
+	if in.VlanID != nil {
+		in, out := &in.VlanID, &out.VlanID
+		*out = new(float64)
 		**out = **in
 	}
 }
@@ -16578,6 +16594,17 @@ func (in *EdgeHostObservation) DeepCopyInto(out *EdgeHostObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.SecondaryIps != nil {
+		in, out := &in.SecondaryIps, &out.SecondaryIps
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.StaticIP != nil {
 		in, out := &in.StaticIP, &out.StaticIP
 		*out = new(string)
@@ -16598,6 +16625,11 @@ func (in *EdgeHostObservation) DeepCopyInto(out *EdgeHostObservation) {
 	if in.TwoNodeRole != nil {
 		in, out := &in.TwoNodeRole, &out.TwoNodeRole
 		*out = new(string)
+		**out = **in
+	}
+	if in.VlanID != nil {
+		in, out := &in.VlanID, &out.VlanID
+		*out = new(float64)
 		**out = **in
 	}
 }
@@ -16662,6 +16694,17 @@ func (in *EdgeHostParameters) DeepCopyInto(out *EdgeHostParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.SecondaryIps != nil {
+		in, out := &in.SecondaryIps, &out.SecondaryIps
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.StaticIP != nil {
 		in, out := &in.StaticIP, &out.StaticIP
 		*out = new(string)
@@ -16682,6 +16725,11 @@ func (in *EdgeHostParameters) DeepCopyInto(out *EdgeHostParameters) {
 	if in.TwoNodeRole != nil {
 		in, out := &in.TwoNodeRole, &out.TwoNodeRole
 		*out = new(string)
+		**out = **in
+	}
+	if in.VlanID != nil {
+		in, out := &in.VlanID, &out.VlanID
+		*out = new(float64)
 		**out = **in
 	}
 }

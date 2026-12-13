@@ -196,8 +196,8 @@ spec:
                           type: string
                         externalId:
                           description: |-
-                            account access to the S3 storage when using 'sts' credentials.
-                            An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+                            account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
+                            An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                           type: string
                         s3ForcePathStyle:
                           description: |-
@@ -383,8 +383,8 @@ spec:
                           type: string
                         externalId:
                           description: |-
-                            account access to the S3 storage when using 'sts' credentials.
-                            An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+                            account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
+                            An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                           type: string
                         s3ForcePathStyle:
                           description: |-
@@ -598,8 +598,8 @@ spec:
                           type: string
                         externalId:
                           description: |-
-                            account access to the S3 storage when using 'sts' credentials.
-                            An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+                            account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
+                            An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                           type: string
                         s3ForcePathStyle:
                           description: |-

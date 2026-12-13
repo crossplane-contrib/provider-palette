@@ -164,6 +164,11 @@ func (in *SettingInitParameters) DeepCopyInto(out *SettingInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.PauseAgentUpgradesReapplyTrigger != nil {
+		in, out := &in.PauseAgentUpgradesReapplyTrigger, &out.PauseAgentUpgradesReapplyTrigger
+		*out = new(string)
+		**out = **in
+	}
 	if in.SessionTimeout != nil {
 		in, out := &in.SessionTimeout, &out.SessionTimeout
 		*out = new(float64)
@@ -268,6 +273,11 @@ func (in *SettingObservation) DeepCopyInto(out *SettingObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.PauseAgentUpgradesReapplyTrigger != nil {
+		in, out := &in.PauseAgentUpgradesReapplyTrigger, &out.PauseAgentUpgradesReapplyTrigger
+		*out = new(string)
+		**out = **in
+	}
 	if in.SessionTimeout != nil {
 		in, out := &in.SessionTimeout, &out.SessionTimeout
 		*out = new(float64)
@@ -332,6 +342,11 @@ func (in *SettingParameters) DeepCopyInto(out *SettingParameters) {
 	}
 	if in.PauseAgentUpgrades != nil {
 		in, out := &in.PauseAgentUpgrades, &out.PauseAgentUpgrades
+		*out = new(string)
+		**out = **in
+	}
+	if in.PauseAgentUpgradesReapplyTrigger != nil {
+		in, out := &in.PauseAgentUpgradesReapplyTrigger, &out.PauseAgentUpgradesReapplyTrigger
 		*out = new(string)
 		**out = **in
 	}

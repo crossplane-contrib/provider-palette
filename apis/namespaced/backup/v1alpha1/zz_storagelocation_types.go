@@ -172,8 +172,8 @@ type S3InitParameters struct {
 	// The type of credentials used to access the S3 storage. Supported values are 'secret' for static credentials and 'sts' for temporary, token-based credentials.
 	CredentialType *string `json:"credentialType,omitempty" tf:"credential_type,omitempty"`
 
-	// account access to the S3 storage when using 'sts' credentials.
-	// An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+	// account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
+	// An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// style URL for accessing S3.
@@ -199,8 +199,8 @@ type S3Observation struct {
 	// The type of credentials used to access the S3 storage. Supported values are 'secret' for static credentials and 'sts' for temporary, token-based credentials.
 	CredentialType *string `json:"credentialType,omitempty" tf:"credential_type,omitempty"`
 
-	// account access to the S3 storage when using 'sts' credentials.
-	// An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+	// account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
+	// An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// style URL for accessing S3.
@@ -229,8 +229,8 @@ type S3Parameters struct {
 	// +kubebuilder:validation:Optional
 	CredentialType *string `json:"credentialType" tf:"credential_type,omitempty"`
 
-	// account access to the S3 storage when using 'sts' credentials.
-	// An external ID used for cross-account access to the S3 storage when using 'sts' credentials.
+	// account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
+	// An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// +kubebuilder:validation:Optional
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 

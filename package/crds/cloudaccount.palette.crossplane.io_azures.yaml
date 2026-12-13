@@ -80,8 +80,8 @@ spec:
                     type: string
                   azureClientSecretSecretRef:
                     description: |-
-                      (String, Sensitive) Azure secret for authentication. Required when identity_type is ServicePrincipal (the default); not used when identity_type is UserAssignedMSI.
-                      Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default); not used when `identity_type` is `UserAssignedMSI`.
+                      for a UserAssignedMSI account. Palette rejects a managed identity account that has a client secret.
+                      Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default). Do not set it when `identity_type` is `UserAssignedMSI`: Palette rejects a managed identity account that has a client secret.
                     properties:
                       key:
                         description: The key to select.
@@ -123,8 +123,8 @@ spec:
                     type: boolean
                   identityType:
                     description: |-
-                      assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
-                      The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+                      assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set azure_client_secret in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+                      The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
                     type: string
                   name:
                     description: |-
@@ -167,8 +167,8 @@ spec:
                     type: string
                   azureClientSecretSecretRef:
                     description: |-
-                      (String, Sensitive) Azure secret for authentication. Required when identity_type is ServicePrincipal (the default); not used when identity_type is UserAssignedMSI.
-                      Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default); not used when `identity_type` is `UserAssignedMSI`.
+                      for a UserAssignedMSI account. Palette rejects a managed identity account that has a client secret.
+                      Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default). Do not set it when `identity_type` is `UserAssignedMSI`: Palette rejects a managed identity account that has a client secret.
                     properties:
                       key:
                         description: The key to select.
@@ -210,8 +210,8 @@ spec:
                     type: boolean
                   identityType:
                     description: |-
-                      assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
-                      The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+                      assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set azure_client_secret in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+                      The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
                     type: string
                   name:
                     description: |-
@@ -372,8 +372,8 @@ spec:
                     type: string
                   identityType:
                     description: |-
-                      assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
-                      The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+                      assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set azure_client_secret in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+                      The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
                     type: string
                   managementIdentityResourceId:
                     description: |-
