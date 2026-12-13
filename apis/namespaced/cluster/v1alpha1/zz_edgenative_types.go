@@ -42,6 +42,10 @@ type EdgeHostInitParameters struct {
 	// NIC Name for edge host.
 	NicName *string `json:"nicName,omitempty" tf:"nic_name,omitempty"`
 
+	// Additional IPv4 addresses on the VLAN sub-interface, in CIDR form (for example `10.3.12.165/27`). Requires `vlan_id`.
+	// +listType=set
+	SecondaryIps []*string `json:"secondaryIps,omitempty" tf:"secondary_ips,omitempty"`
+
 	// (String) Static IP address assigned to the edge host.
 	// Static IP address assigned to the edge host.
 	StaticIP *string `json:"staticIp,omitempty" tf:"static_ip,omitempty"`
@@ -56,6 +60,10 @@ type EdgeHostInitParameters struct {
 	// (String) Two node role for edge host. Valid values are primary and secondary.
 	// Two node role for edge host. Valid values are `primary` and `secondary`.
 	TwoNodeRole *string `json:"twoNodeRole,omitempty" tf:"two_node_role,omitempty"`
+
+	// (String) The ID of this resource.
+	// VLAN ID (1 to 4094) for the edge host network interface. The host creates the VLAN sub-interface `<nic_name>.<vlan_id>` when it joins the cluster. When set, `nic_name` (the physical parent NIC), `static_ip` (the IPv4 address on the VLAN) and `subnet_mask` are required. The VLAN applies only when the host joins the cluster: changing it for a host already in the cluster has no effect on that host.
+	VlanID *float64 `json:"vlanId,omitempty" tf:"vlan_id,omitempty"`
 }
 
 type EdgeHostObservation struct {
@@ -86,6 +94,10 @@ type EdgeHostObservation struct {
 	// NIC Name for edge host.
 	NicName *string `json:"nicName,omitempty" tf:"nic_name,omitempty"`
 
+	// Additional IPv4 addresses on the VLAN sub-interface, in CIDR form (for example `10.3.12.165/27`). Requires `vlan_id`.
+	// +listType=set
+	SecondaryIps []*string `json:"secondaryIps,omitempty" tf:"secondary_ips,omitempty"`
+
 	// (String) Static IP address assigned to the edge host.
 	// Static IP address assigned to the edge host.
 	StaticIP *string `json:"staticIp,omitempty" tf:"static_ip,omitempty"`
@@ -100,6 +112,10 @@ type EdgeHostObservation struct {
 	// (String) Two node role for edge host. Valid values are primary and secondary.
 	// Two node role for edge host. Valid values are `primary` and `secondary`.
 	TwoNodeRole *string `json:"twoNodeRole,omitempty" tf:"two_node_role,omitempty"`
+
+	// (String) The ID of this resource.
+	// VLAN ID (1 to 4094) for the edge host network interface. The host creates the VLAN sub-interface `<nic_name>.<vlan_id>` when it joins the cluster. When set, `nic_name` (the physical parent NIC), `static_ip` (the IPv4 address on the VLAN) and `subnet_mask` are required. The VLAN applies only when the host joins the cluster: changing it for a host already in the cluster has no effect on that host.
+	VlanID *float64 `json:"vlanId,omitempty" tf:"vlan_id,omitempty"`
 }
 
 type EdgeHostParameters struct {
@@ -136,6 +152,11 @@ type EdgeHostParameters struct {
 	// +kubebuilder:validation:Optional
 	NicName *string `json:"nicName,omitempty" tf:"nic_name,omitempty"`
 
+	// Additional IPv4 addresses on the VLAN sub-interface, in CIDR form (for example `10.3.12.165/27`). Requires `vlan_id`.
+	// +kubebuilder:validation:Optional
+	// +listType=set
+	SecondaryIps []*string `json:"secondaryIps,omitempty" tf:"secondary_ips,omitempty"`
+
 	// (String) Static IP address assigned to the edge host.
 	// Static IP address assigned to the edge host.
 	// +kubebuilder:validation:Optional
@@ -154,6 +175,11 @@ type EdgeHostParameters struct {
 	// Two node role for edge host. Valid values are `primary` and `secondary`.
 	// +kubebuilder:validation:Optional
 	TwoNodeRole *string `json:"twoNodeRole,omitempty" tf:"two_node_role,omitempty"`
+
+	// (String) The ID of this resource.
+	// VLAN ID (1 to 4094) for the edge host network interface. The host creates the VLAN sub-interface `<nic_name>.<vlan_id>` when it joins the cluster. When set, `nic_name` (the physical parent NIC), `static_ip` (the IPv4 address on the VLAN) and `subnet_mask` are required. The VLAN applies only when the host joins the cluster: changing it for a host already in the cluster has no effect on that host.
+	// +kubebuilder:validation:Optional
+	VlanID *float64 `json:"vlanId,omitempty" tf:"vlan_id,omitempty"`
 }
 
 type EdgeHostTaintsInitParameters struct {
@@ -1006,7 +1032,7 @@ type EdgeNativeInitParameters struct {
 	ClusterRbacBinding []EdgeNativeClusterRbacBindingInitParameters `json:"clusterRbacBinding,omitempty" tf:"cluster_rbac_binding,omitempty"`
 
 	// a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)
-	// The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.
+	// The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.
 	ClusterTemplate []EdgeNativeClusterTemplateInitParameters `json:"clusterTemplate,omitempty" tf:"cluster_template,omitempty"`
 
 	// (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
@@ -1566,7 +1592,7 @@ type EdgeNativeObservation struct {
 	ClusterRbacBinding []EdgeNativeClusterRbacBindingObservation `json:"clusterRbacBinding,omitempty" tf:"cluster_rbac_binding,omitempty"`
 
 	// a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)
-	// The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.
+	// The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.
 	ClusterTemplate []EdgeNativeClusterTemplateObservation `json:"clusterTemplate,omitempty" tf:"cluster_template,omitempty"`
 
 	// (String) Defines the time zone used by this cluster to interpret scheduled operations. Maintenance tasks like upgrades will follow this time zone to ensure they run at the appropriate local time for the cluster. Must be in IANA timezone format (e.g., 'America/New_York', 'Asia/Kolkata', 'Europe/London').
@@ -1688,7 +1714,7 @@ type EdgeNativeParameters struct {
 	ClusterRbacBinding []EdgeNativeClusterRbacBindingParameters `json:"clusterRbacBinding,omitempty" tf:"cluster_rbac_binding,omitempty"`
 
 	// a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to cluster_profile, so removing cluster_template after it has been set is rejected. (see below for nested schema)
-	// The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.
+	// The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.
 	// +kubebuilder:validation:Optional
 	ClusterTemplate []EdgeNativeClusterTemplateParameters `json:"clusterTemplate,omitempty" tf:"cluster_template,omitempty"`
 

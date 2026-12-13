@@ -36,7 +36,7 @@ type AwsInitParameters struct {
 	Context *string `json:"context,omitempty" tf:"context,omitempty"`
 
 	// account access in AWS. Used for STS credential type.
-	// An optional external ID that can be used for cross-account access in AWS. Used for STS credential type.
+	// The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalIDSecretRef *v1.SecretKeySelector `json:"externalIdSecretRef,omitempty" tf:"-"`
 
 	// (String) Name of the AWS cloud account.
@@ -150,7 +150,7 @@ type AwsParameters struct {
 	Context *string `json:"context,omitempty" tf:"context,omitempty"`
 
 	// account access in AWS. Used for STS credential type.
-	// An optional external ID that can be used for cross-account access in AWS. Used for STS credential type.
+	// The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// +kubebuilder:validation:Optional
 	ExternalIDSecretRef *v1.SecretKeySelector `json:"externalIdSecretRef,omitempty" tf:"-"`
 

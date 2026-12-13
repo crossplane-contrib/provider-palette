@@ -20,7 +20,7 @@ type AzureInitParameters struct {
 	AzureClientID *string `json:"azureClientId,omitempty" tf:"azure_client_id,omitempty"`
 
 	// (String, Sensitive) Azure secret for authentication. Required when identity_type is ServicePrincipal (the default); not used when identity_type is UserAssignedMSI.
-	// Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default); not used when `identity_type` is `UserAssignedMSI`.
+	// Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default). Do not set it when `identity_type` is `UserAssignedMSI`: Palette rejects a managed identity account that has a client secret.
 	AzureClientSecretSecretRef *v1.SecretKeySelector `json:"azureClientSecretSecretRef,omitempty" tf:"-"`
 
 	// (String) Unique tenant Id from Azure console.
@@ -44,7 +44,7 @@ type AzureInitParameters struct {
 	DisablePropertiesRequest *bool `json:"disablePropertiesRequest,omitempty" tf:"disable_properties_request,omitempty"`
 
 	// assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
-	// The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+	// The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
 	IdentityType *string `json:"identityType,omitempty" tf:"identity_type,omitempty"`
 
 	// (String) The name of the Azure cloud account.
@@ -94,7 +94,7 @@ type AzureObservation struct {
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
-	// The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+	// The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
 	IdentityType *string `json:"identityType,omitempty" tf:"identity_type,omitempty"`
 
 	// assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs. Resolved by Palette during validation when identity_type is UserAssignedMSI.
@@ -126,7 +126,7 @@ type AzureParameters struct {
 	AzureClientID *string `json:"azureClientId,omitempty" tf:"azure_client_id,omitempty"`
 
 	// (String, Sensitive) Azure secret for authentication. Required when identity_type is ServicePrincipal (the default); not used when identity_type is UserAssignedMSI.
-	// Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default); not used when `identity_type` is `UserAssignedMSI`.
+	// Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default). Do not set it when `identity_type` is `UserAssignedMSI`: Palette rejects a managed identity account that has a client secret.
 	// +kubebuilder:validation:Optional
 	AzureClientSecretSecretRef *v1.SecretKeySelector `json:"azureClientSecretSecretRef,omitempty" tf:"-"`
 
@@ -155,7 +155,7 @@ type AzureParameters struct {
 	DisablePropertiesRequest *bool `json:"disablePropertiesRequest,omitempty" tf:"disable_properties_request,omitempty"`
 
 	// assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; azure_client_secret is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
-	// The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
+	// The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.
 	// +kubebuilder:validation:Optional
 	IdentityType *string `json:"identityType,omitempty" tf:"identity_type,omitempty"`
 

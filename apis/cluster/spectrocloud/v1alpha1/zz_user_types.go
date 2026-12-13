@@ -220,7 +220,7 @@ type UserInitParameters struct {
 	ResourceRole []ResourceRoleInitParameters `json:"resourceRole,omitempty" tf:"resource_role,omitempty"`
 
 	// (List of String) The team id's assigned to the user.
-	// The team id's assigned to the user.
+	// The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-palette/apis/cluster/spectrocloud/v1alpha1.Team
 	TeamIds []*string `json:"teamIds,omitempty" tf:"team_ids,omitempty"`
 
@@ -276,7 +276,7 @@ type UserObservation struct {
 	ResourceRole []ResourceRoleObservation `json:"resourceRole,omitempty" tf:"resource_role,omitempty"`
 
 	// (List of String) The team id's assigned to the user.
-	// The team id's assigned to the user.
+	// The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.
 	TeamIds []*string `json:"teamIds,omitempty" tf:"team_ids,omitempty"`
 
 	// (Set of String) List of tenant role ids to be associated with the user.
@@ -316,7 +316,7 @@ type UserParameters struct {
 	ResourceRole []ResourceRoleParameters `json:"resourceRole,omitempty" tf:"resource_role,omitempty"`
 
 	// (List of String) The team id's assigned to the user.
-	// The team id's assigned to the user.
+	// The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-palette/apis/cluster/spectrocloud/v1alpha1.Team
 	// +kubebuilder:validation:Optional
 	TeamIds []*string `json:"teamIds,omitempty" tf:"team_ids,omitempty"`

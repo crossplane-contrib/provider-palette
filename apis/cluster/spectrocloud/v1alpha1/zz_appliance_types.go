@@ -20,7 +20,7 @@ type ApplianceInitParameters struct {
 	ArchType *string `json:"archType,omitempty" tf:"arch_type,omitempty"`
 
 	// (String) The pairing key used for appliance pairing.
-	// The pairing key used for appliance pairing.
+	// The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
 	PairingKey *string `json:"pairingKey,omitempty" tf:"pairing_key,omitempty"`
 
 	// management/remote-shell/.
@@ -55,7 +55,7 @@ type ApplianceObservation struct {
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// (String) The pairing key used for appliance pairing.
-	// The pairing key used for appliance pairing.
+	// The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
 	PairingKey *string `json:"pairingKey,omitempty" tf:"pairing_key,omitempty"`
 
 	// management/remote-shell/.
@@ -88,7 +88,7 @@ type ApplianceParameters struct {
 	ArchType *string `json:"archType,omitempty" tf:"arch_type,omitempty"`
 
 	// (String) The pairing key used for appliance pairing.
-	// The pairing key used for appliance pairing.
+	// The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
 	// +kubebuilder:validation:Optional
 	PairingKey *string `json:"pairingKey,omitempty" tf:"pairing_key,omitempty"`
 

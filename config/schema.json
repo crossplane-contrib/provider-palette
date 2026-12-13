@@ -412,8 +412,9 @@
               },
               "pairing_key": {
                 "type": "string",
-                "description": "The pairing key used for appliance pairing.",
+                "description": "The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.",
                 "description_kind": "plain",
+                "deprecated": true,
                 "optional": true
               },
               "remote_shell": {
@@ -833,7 +834,7 @@
                     },
                     "external_id": {
                       "type": "string",
-                      "description": "External ID for STS role assumption. Used with `credential_type` `sts`.",
+                      "description": "External ID for STS role assumption. Used with `credential_type` `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.",
                       "description_kind": "plain",
                       "optional": true,
                       "sensitive": true
@@ -1129,7 +1130,7 @@
                     },
                     "external_id": {
                       "type": "string",
-                      "description": "An external ID used for cross-account access to the S3 storage when using 'sts' credentials.",
+                      "description": "An external ID used for cross-account access to the S3 storage when using 'sts' credentials. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.",
                       "description_kind": "plain",
                       "optional": true
                     },
@@ -1289,7 +1290,7 @@
               },
               "external_id": {
                 "type": "string",
-                "description": "An optional external ID that can be used for cross-account access in AWS. Used for STS credential type.",
+                "description": "The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.",
                 "description_kind": "plain",
                 "optional": true,
                 "sensitive": true
@@ -1362,7 +1363,7 @@
               },
               "azure_client_secret": {
                 "type": "string",
-                "description": "Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default); not used when `identity_type` is `UserAssignedMSI`.",
+                "description": "Azure secret for authentication. Required when `identity_type` is `ServicePrincipal` (the default). Do not set it when `identity_type` is `UserAssignedMSI`: Palette rejects a managed identity account that has a client secret.",
                 "description_kind": "plain",
                 "optional": true,
                 "sensitive": true
@@ -1399,7 +1400,7 @@
               },
               "identity_type": {
                 "type": "string",
-                "description": "The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; `azure_client_secret` is not used in this mode. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.",
+                "description": "The type of identity Palette uses to authenticate to Azure. `ServicePrincipal` (default) authenticates with `azure_client_id`/`azure_client_secret`. `UserAssignedMSI` authenticates using a user-assigned managed identity attached to the private cloud gateway or self-hosted Palette VMs; do not set `azure_client_secret` in this mode. A managed identity can be used only by cloud accounts in one project of the tenant. Changing this value forces a new resource - converting an existing cloud account between identity types is not supported.",
                 "description_kind": "plain",
                 "optional": true
               },
@@ -2199,7 +2200,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -3115,7 +3116,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -3985,7 +3986,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -4958,7 +4959,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -6601,7 +6602,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -7297,7 +7298,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -7503,6 +7504,15 @@
                             "description_kind": "plain",
                             "optional": true
                           },
+                          "secondary_ips": {
+                            "type": [
+                              "set",
+                              "string"
+                            ],
+                            "description": "Additional IPv4 addresses on the VLAN sub-interface, in CIDR form (for example `10.3.12.165/27`). Requires `vlan_id`.",
+                            "description_kind": "plain",
+                            "optional": true
+                          },
                           "static_ip": {
                             "type": "string",
                             "description": "Static IP address assigned to the edge host.",
@@ -7518,6 +7528,12 @@
                           "two_node_role": {
                             "type": "string",
                             "description": "Two node role for edge host. Valid values are `primary` and `secondary`.",
+                            "description_kind": "plain",
+                            "optional": true
+                          },
+                          "vlan_id": {
+                            "type": "number",
+                            "description": "VLAN ID (1 to 4094) for the edge host network interface. The host creates the VLAN sub-interface `<nic_name>.<vlan_id>` when it joins the cluster. When set, `nic_name` (the physical parent NIC), `static_ip` (the IPv4 address on the VLAN) and `subnet_mask` are required. The VLAN applies only when the host joins the cluster: changing it for a host already in the cluster has no effect on that host.",
                             "description_kind": "plain",
                             "optional": true
                           }
@@ -8199,7 +8215,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -9120,7 +9136,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -9240,7 +9256,7 @@
                     },
                     "ami_type": {
                       "type": "string",
-                      "description": "Specifies the type of Amazon Machine Image (AMI) to use for the machine pool. Valid values are [`AL2_x86_64`, `AL2_x86_64_GPU`, `AL2023_x86_64_STANDARD`, `AL2023_x86_64_NEURON` and `AL2023_x86_64_NVIDIA`]. Defaults to `AL2023_x86_64_STANDARD`. `AL2_x86_64`and `AL2_x86_64_GPU` are deprecated and will be removed in the future.",
+                      "description": "Specifies the type of Amazon Machine Image (AMI) to use for the machine pool. Valid values include [`AL2_x86_64`, `AL2_x86_64_GPU`, `AL2023_x86_64_STANDARD`, `AL2023_x86_64_NEURON`, `AL2023_x86_64_NVIDIA` and `AL2023_ARM_64_STANDARD`]. Defaults to `AL2023_x86_64_STANDARD`. The AMI architecture must match `instance_type`: use an ARM AMI type such as `AL2023_ARM_64_STANDARD` with ARM (Graviton) instance types such as `m7g.large`. `AL2_x86_64`and `AL2_x86_64_GPU` are deprecated and will be removed in the future.",
                       "description_kind": "plain",
                       "optional": true
                     },
@@ -10017,7 +10033,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -10799,7 +10815,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -11798,7 +11814,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -13078,7 +13094,7 @@
                       }
                     }
                   },
-                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
+                  "description": "The cluster template of the cluster. If the cluster was created with `cluster_profile` and this is populated in a later apply (with `cluster_profile` removed), the cluster is attached to the named template (Day 2 attach) - a single API call that binds the cluster to the template; the target profile set is applied by the template's batch reconciler at the next maintenance window, not synchronously. The plan fails if Palette reports that the template cannot be attached to the cluster (for example, an unsupported Kubernetes version upgrade), and a rejected attach leaves `cluster_profile` unchanged in state. This is currently one-way: there is no supported way to detach a cluster from a template and revert to `cluster_profile`, so removing `cluster_template` after it has been set is rejected.",
                   "description_kind": "plain"
                 },
                 "max_items": 1
@@ -14519,11 +14535,18 @@
                 "description_kind": "plain",
                 "optional": true
               },
-              "session_timeout": {
-                "type": "number",
-                "description": "Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for `tenant` context.",
+              "pause_agent_upgrades_reapply_trigger": {
+                "type": "string",
+                "description": "Timestamp that re-applies `pause_agent_upgrades = \"lock\"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = \"lock\"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.",
                 "description_kind": "plain",
                 "optional": true
+              },
+              "session_timeout": {
+                "type": "number",
+                "description": "Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
               }
             },
             "block_types": {
@@ -15558,7 +15581,7 @@
                     },
                     "external_id": {
                       "type": "string",
-                      "description": "The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.",
+                      "description": "The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.",
                       "description_kind": "plain",
                       "optional": true
                     },
@@ -16523,9 +16546,10 @@
                   "list",
                   "string"
                 ],
-                "description": "The team id's assigned to the user.",
+                "description": "The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.",
                 "description_kind": "plain",
-                "optional": true
+                "optional": true,
+                "computed": true
               },
               "tenant_role": {
                 "type": [
@@ -20520,6 +20544,12 @@
                 "optional": true,
                 "computed": true
               },
+              "source": {
+                "type": "string",
+                "description": "The source of the pack version returned: `spectrocloud` (Verified), `community` or `partner` (maintained by a Spectro Cloud partner). Empty if Palette does not report a source for the pack.",
+                "description_kind": "plain",
+                "computed": true
+              },
               "type": {
                 "type": "string",
                 "description": "The type of pack to search for. Supported values are `helm`, `manifest`, `container`, `operator-instance`.",
@@ -20584,7 +20614,7 @@
                         "set",
                         "string"
                       ],
-                      "description": "Specify the source of the pack. Allowed values are `spectrocloud` and `community`. If not specified, all options will be set by default.",
+                      "description": "Specify the source of the pack. Allowed values are `spectrocloud` (Verified packs), `community` and `partner` (packs maintained by Spectro Cloud partners). If not specified, all options will be set by default. When set, pack versions that Palette does not report a source for are excluded.",
                       "description_kind": "plain",
                       "optional": true
                     },

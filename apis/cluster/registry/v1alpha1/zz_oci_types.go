@@ -63,7 +63,7 @@ type OciCredentialsInitParameters struct {
 	CredentialType *string `json:"credentialType,omitempty" tf:"credential_type,omitempty"`
 
 	// (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
-	// The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+	// The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// (String, Sensitive) The password for basic authentication. Required if 'credential_type' is 'basic'.
@@ -94,7 +94,7 @@ type OciCredentialsObservation struct {
 	CredentialType *string `json:"credentialType,omitempty" tf:"credential_type,omitempty"`
 
 	// (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
-	// The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+	// The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 
 	// (Block List, Max: 1) TLS configuration for the registry. (see below for nested schema)
@@ -124,7 +124,7 @@ type OciCredentialsParameters struct {
 	CredentialType *string `json:"credentialType" tf:"credential_type,omitempty"`
 
 	// (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
-	// The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+	// The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// +kubebuilder:validation:Optional
 	ExternalID *string `json:"externalId,omitempty" tf:"external_id,omitempty"`
 

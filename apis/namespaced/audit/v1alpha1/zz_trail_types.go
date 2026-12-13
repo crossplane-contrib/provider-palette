@@ -29,7 +29,7 @@ type CloudwatchInitParameters struct {
 	CredentialType *string `json:"credentialType,omitempty" tf:"credential_type,omitempty"`
 
 	// (String, Sensitive) External ID for STS role assumption. Used with credential_type sts.
-	// External ID for STS role assumption. Used with `credential_type` `sts`.
+	// External ID for STS role assumption. Used with `credential_type` `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalIDSecretRef *v1.LocalSecretKeySelector `json:"externalIdSecretRef,omitempty" tf:"-"`
 
 	// (String) CloudWatch log group name.
@@ -98,7 +98,7 @@ type CloudwatchParameters struct {
 	CredentialType *string `json:"credentialType,omitempty" tf:"credential_type,omitempty"`
 
 	// (String, Sensitive) External ID for STS role assumption. Used with credential_type sts.
-	// External ID for STS role assumption. Used with `credential_type` `sts`.
+	// External ID for STS role assumption. Used with `credential_type` `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// +kubebuilder:validation:Optional
 	ExternalIDSecretRef *v1.LocalSecretKeySelector `json:"externalIdSecretRef,omitempty" tf:"-"`
 
