@@ -80,7 +80,7 @@ spec:
                     type: string
                   pairingKey:
                     description: |-
-                      (String) The pairing key used for appliance pairing.
+                      (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
                       The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
                     type: string
                   remoteShell:
@@ -132,7 +132,7 @@ spec:
                     type: string
                   pairingKey:
                     description: |-
-                      (String) The pairing key used for appliance pairing.
+                      (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
                       The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
                     type: string
                   remoteShell:
@@ -270,7 +270,7 @@ spec:
                     type: string
                   pairingKey:
                     description: |-
-                      (String) The pairing key used for appliance pairing.
+                      (String, Deprecated) The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
                       The pairing key used for appliance pairing. Palette no longer uses this field and plans to remove it in Palette 4.11.a.
                     type: string
                   remoteShell:

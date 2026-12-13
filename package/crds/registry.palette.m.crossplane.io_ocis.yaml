@@ -96,7 +96,7 @@ spec:
                           type: string
                         externalId:
                           description: |-
-                            (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+                            (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                             The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                           type: string
                         passwordSecretRef:
@@ -249,7 +249,7 @@ spec:
                           type: string
                         externalId:
                           description: |-
-                            (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+                            (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                             The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                           type: string
                         passwordSecretRef:
@@ -459,7 +459,7 @@ spec:
                           type: string
                         externalId:
                           description: |-
-                            (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'.
+                            (String) The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                             The external ID used for AWS STS (Security Token Service) authentication. Required if 'credential_type' is 'sts'. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                           type: string
                         tlsConfig:

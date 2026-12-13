@@ -549,7 +549,7 @@ spec:
                     type: array
                   teamIds:
                     description: |-
-                      (List of String) The team id's assigned to the user.
+                      (List of String) The team id's assigned to the user. Teams the user joins through spectrocloud_team are not tracked here, so membership can be managed on either resource without forcing a replacement.
                       The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.
                     items:
                       type: string
@@ -1517,7 +1517,7 @@ spec:
                     type: array
                   teamIds:
                     description: |-
-                      (List of String) The team id's assigned to the user.
+                      (List of String) The team id's assigned to the user. Teams the user joins through spectrocloud_team are not tracked here, so membership can be managed on either resource without forcing a replacement.
                       The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.
                     items:
                       type: string
@@ -2129,7 +2129,7 @@ spec:
                     type: array
                   teamIds:
                     description: |-
-                      (List of String) The team id's assigned to the user.
+                      (List of String) The team id's assigned to the user. Teams the user joins through spectrocloud_team are not tracked here, so membership can be managed on either resource without forcing a replacement.
                       The team id's assigned to the user. Teams the user joins through `spectrocloud_team` are not tracked here, so membership can be managed on either resource without forcing a replacement.
                     items:
                       type: string

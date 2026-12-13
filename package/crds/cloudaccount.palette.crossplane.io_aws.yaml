@@ -128,7 +128,7 @@ spec:
                     type: string
                   externalIdSecretRef:
                     description: |-
-                      account access in AWS. Used for STS credential type.
+                      (String, Sensitive) The external ID for STS role assumption. Required when type is sts. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                       The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                     properties:
                       key:
@@ -255,7 +255,7 @@ spec:
                     type: string
                   externalIdSecretRef:
                     description: |-
-                      account access in AWS. Used for STS credential type.
+                      (String, Sensitive) The external ID for STS role assumption. Required when type is sts. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                       The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
                     properties:
                       key:

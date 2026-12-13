@@ -86,10 +86,11 @@ type SettingInitParameters struct {
 	// Controls automatic upgrades for Palette components and agents in clusters deployed under a tenant or project. Setting it to `lock` disables automatic upgrades, while `unlock` (default) allows automatic upgrades.
 	PauseAgentUpgrades *string `json:"pauseAgentUpgrades,omitempty" tf:"pause_agent_upgrades,omitempty"`
 
+	// applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for tenant context.
 	// Timestamp that re-applies `pause_agent_upgrades = "lock"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = "lock"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.
 	PauseAgentUpgradesReapplyTrigger *string `json:"pauseAgentUpgradesReapplyTrigger,omitempty" tf:"pause_agent_upgrades_reapply_trigger,omitempty"`
 
-	// (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+	// (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
 	// Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.
 	SessionTimeout *float64 `json:"sessionTimeout,omitempty" tf:"session_timeout,omitempty"`
 }
@@ -135,10 +136,11 @@ type SettingObservation struct {
 	// Controls automatic upgrades for Palette components and agents in clusters deployed under a tenant or project. Setting it to `lock` disables automatic upgrades, while `unlock` (default) allows automatic upgrades.
 	PauseAgentUpgrades *string `json:"pauseAgentUpgrades,omitempty" tf:"pause_agent_upgrades,omitempty"`
 
+	// applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for tenant context.
 	// Timestamp that re-applies `pause_agent_upgrades = "lock"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = "lock"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.
 	PauseAgentUpgradesReapplyTrigger *string `json:"pauseAgentUpgradesReapplyTrigger,omitempty" tf:"pause_agent_upgrades_reapply_trigger,omitempty"`
 
-	// (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+	// (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
 	// Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.
 	SessionTimeout *float64 `json:"sessionTimeout,omitempty" tf:"session_timeout,omitempty"`
 }
@@ -190,11 +192,12 @@ type SettingParameters struct {
 	// +kubebuilder:validation:Optional
 	PauseAgentUpgrades *string `json:"pauseAgentUpgrades,omitempty" tf:"pause_agent_upgrades,omitempty"`
 
+	// applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for tenant context.
 	// Timestamp that re-applies `pause_agent_upgrades = "lock"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = "lock"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.
 	// +kubebuilder:validation:Optional
 	PauseAgentUpgradesReapplyTrigger *string `json:"pauseAgentUpgradesReapplyTrigger,omitempty" tf:"pause_agent_upgrades_reapply_trigger,omitempty"`
 
-	// (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+	// (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
 	// Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.
 	// +kubebuilder:validation:Optional
 	SessionTimeout *float64 `json:"sessionTimeout,omitempty" tf:"session_timeout,omitempty"`

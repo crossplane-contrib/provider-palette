@@ -36,7 +36,7 @@ type AwsInitParameters struct {
 	// The context of the AWS configuration. Allowed values are `project` or `tenant`. Default value is `project`. If  the `project` context is specified, the project name will sourced from the provider configuration parameter [`project_name`](https://registry.io/providers/spectrocloud/spectrocloud/latest/docs#schema).
 	Context *string `json:"context,omitempty" tf:"context,omitempty"`
 
-	// account access in AWS. Used for STS credential type.
+	// (String, Sensitive) The external ID for STS role assumption. Required when type is sts. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	ExternalIDSecretRef *v1.LocalSecretKeySelector `json:"externalIdSecretRef,omitempty" tf:"-"`
 
@@ -150,7 +150,7 @@ type AwsParameters struct {
 	// +kubebuilder:validation:Optional
 	Context *string `json:"context,omitempty" tf:"context,omitempty"`
 
-	// account access in AWS. Used for STS credential type.
+	// (String, Sensitive) The external ID for STS role assumption. Required when type is sts. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// The external ID for STS role assumption. Required when `type` is `sts`. Must be the tenant's own STS external ID, which Palette shows when you add an AWS account with STS credentials. Palette rejects any other value.
 	// +kubebuilder:validation:Optional
 	ExternalIDSecretRef *v1.LocalSecretKeySelector `json:"externalIdSecretRef,omitempty" tf:"-"`

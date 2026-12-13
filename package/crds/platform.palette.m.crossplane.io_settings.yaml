@@ -118,18 +118,13 @@ spec:
                       Controls automatic upgrades for Palette components and agents in clusters deployed under a tenant or project. Setting it to `lock` disables automatic upgrades, while `unlock` (default) allows automatic upgrades.
                     type: string
                   pauseAgentUpgradesReapplyTrigger:
-                    description: 'Timestamp that re-applies `pause_agent_upgrades
-                      = "lock"` to every cluster in the tenant when its value changes,
-                      including clusters and projects that opted out of the pause.
-                      The pause is re-applied immediately; the timestamp does NOT
-                      schedule it. Set it to the current time each time you want to
-                      re-apply the pause. Changing it requires `pause_agent_upgrades
-                      = "lock"`. Format: RFC3339 (e.g., ''2026-12-01T10:30:00Z'').
-                      Allowed only for `tenant` context.'
+                    description: |-
+                      applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for tenant context.
+                      Timestamp that re-applies `pause_agent_upgrades = "lock"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = "lock"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.
                     type: string
                   sessionTimeout:
                     description: |-
-                      (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+                      (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
                       Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.
                     type: number
                 type: object
@@ -205,18 +200,13 @@ spec:
                       Controls automatic upgrades for Palette components and agents in clusters deployed under a tenant or project. Setting it to `lock` disables automatic upgrades, while `unlock` (default) allows automatic upgrades.
                     type: string
                   pauseAgentUpgradesReapplyTrigger:
-                    description: 'Timestamp that re-applies `pause_agent_upgrades
-                      = "lock"` to every cluster in the tenant when its value changes,
-                      including clusters and projects that opted out of the pause.
-                      The pause is re-applied immediately; the timestamp does NOT
-                      schedule it. Set it to the current time each time you want to
-                      re-apply the pause. Changing it requires `pause_agent_upgrades
-                      = "lock"`. Format: RFC3339 (e.g., ''2026-12-01T10:30:00Z'').
-                      Allowed only for `tenant` context.'
+                    description: |-
+                      applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for tenant context.
+                      Timestamp that re-applies `pause_agent_upgrades = "lock"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = "lock"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.
                     type: string
                   sessionTimeout:
                     description: |-
-                      (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+                      (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
                       Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.
                     type: number
                 type: object
@@ -345,18 +335,13 @@ spec:
                       Controls automatic upgrades for Palette components and agents in clusters deployed under a tenant or project. Setting it to `lock` disables automatic upgrades, while `unlock` (default) allows automatic upgrades.
                     type: string
                   pauseAgentUpgradesReapplyTrigger:
-                    description: 'Timestamp that re-applies `pause_agent_upgrades
-                      = "lock"` to every cluster in the tenant when its value changes,
-                      including clusters and projects that opted out of the pause.
-                      The pause is re-applied immediately; the timestamp does NOT
-                      schedule it. Set it to the current time each time you want to
-                      re-apply the pause. Changing it requires `pause_agent_upgrades
-                      = "lock"`. Format: RFC3339 (e.g., ''2026-12-01T10:30:00Z'').
-                      Allowed only for `tenant` context.'
+                    description: |-
+                      applies pause_agent_upgrades = "lock" to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires pause_agent_upgrades = "lock". Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for tenant context.
+                      Timestamp that re-applies `pause_agent_upgrades = "lock"` to every cluster in the tenant when its value changes, including clusters and projects that opted out of the pause. The pause is re-applied immediately; the timestamp does NOT schedule it. Set it to the current time each time you want to re-apply the pause. Changing it requires `pause_agent_upgrades = "lock"`. Format: RFC3339 (e.g., '2026-12-01T10:30:00Z'). Allowed only for `tenant` context.
                     type: string
                   sessionTimeout:
                     description: |-
-                      (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. Allowed only for tenant context.
+                      (Number) Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for tenant context.
                       Specifies the duration in minutes of inactivity before a user is automatically logged out. The default is 240 minutes in Palette. If omitted, the current Palette value is kept. Allowed only for `tenant` context.
                     type: number
                 type: object
